@@ -15,10 +15,7 @@ import os
 from data import (
   db_connection
 )
-from schemas import Cursor
-
-
-
+from schemas import Element
 
 
 class UI(QMainWindow):

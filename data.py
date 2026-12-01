@@ -6,44 +6,46 @@ from pathlib import Path
 from classes import Image
 
 
-#scrape files then add then to db 
+#SQLModel to represent a skin element
+class Element(SQLModel, table=True):
+    skin_origin: str = Field(max_length=100)
+    element_id: str = Field(primary_key=True)
+    element: bytes
 
+
+#scrape files then add them to db 
 class db_connection():
-  def __init__(self, engine: Engine, skin_folder_path: str):
+  def __init__(self, engine: Engine):
       """    
         Args:
           engine: SQLAlchemy engine to establish a connection with the db
-          skin_folder_path: Path to your OSU! skin folder
         """
       self.engine = engine
-      self.skin_folder_path = skin_folder_path
 
 
-  def scrape_add_element(self, table: Element, element: str):
+  def scrape_add_element(self, skin_folder_path: str) -> None:
     """    
     Args:
-      table: The SQLmodel table you want to add to
-      element: The element you want to add
+      skin_folder_path(str): A folder path to a users osu skin folder
     """
       
     with Session(self.engine) as session: 
       list_of_entries: list[Element] = []
+
       for skin in listdir(self.skin_folder_path):
+        for element in skin:
 
-        skin_path = self.skin_folder_path + "\\" + skin
-        element_in_bytes = Path(skin_path+"\\"+element)
+          inst: Element = Element(
+            skin_origin=skin,
+            element_id= skin_path,
+            element= Path(skin_folder_path / skin / element).read_bytes()
+          )
 
-        #since where just doing cursors now this will be explicitly a cursor 
-        inst = Cursor(
-          skin_origin=skin,
-          element_id= skin_path,
-          element= element_in_bytes.read_bytes()
-        )
-
-        list_of_entries.append(inst)
+          list_of_entries.append(inst)
 
       session.add_all(list_of_entries)
       session.commit()
+
 
   def get_element_img_list(self) -> list[Image]:
     """
