@@ -1,7 +1,6 @@
-from sqlmodel import Session
+from sqlmodel import Session, SQLModel,Field
 from sqlalchemy import Engine
 from os import listdir
-from schemas import *
 from pathlib import Path
 from classes import Image
 
@@ -30,18 +29,19 @@ class db_connection():
     """
       
     with Session(self.engine) as session: 
-      list_of_entries: list[Element] = []
-
+      element_list: list[Element] = []
+      #go through each skin and all of their elements 
       for skin in listdir(self.skin_folder_path):
         for element in skin:
 
+          #make a new element object and append it to element_list
           inst: Element = Element(
             skin_origin=skin,
             element_id= skin_path,
             element= Path(skin_folder_path / skin / element).read_bytes()
           )
 
-          list_of_entries.append(inst)
+          element_list.append(inst)
 
       session.add_all(list_of_entries)
       session.commit()
@@ -54,7 +54,8 @@ class db_connection():
     """
 
     with Session(self.engine) as session:
-      statement = select(Cursor)
+      statement = select(Element)
+      #casting all of the elements to the Image class 
       return [Image(i.element,i.skin_origin) for i in list(session.exec(statement).all())]
 
   
