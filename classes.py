@@ -6,6 +6,7 @@ from PyQt5.QtWidgets import (
     QComboBox
 )
 from PyQt5.QtGui import QPixmap
+from PyQt5.QtCore import Qt
 import os
 from shutil import copy
 class Image(QWidget):
@@ -13,10 +14,16 @@ class Image(QWidget):
         super().__init__()
         #initialzing widgets 
         self.hlayout = QHBoxLayout()
-        self.path = path
-        self.img_dir = img_dir
+        self.path = skin_origin
+        # self.img_dir = img_dir
         self.label = QLabel()
-        self.label.setPixmap(QPixmap().loadFromData(img).scaled(scale[0], scale[1]))
+
+        pixmap = QPixmap()
+        pixmap.loadFromData(img)
+
+        self.label.setPixmap(
+            pixmap.scaled(100, 100, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+        )
         self.button = QPushButton('Add to Skin')
 
         #adding event on button click
@@ -44,13 +51,12 @@ class Image(QWidget):
 
 
 
-        
-    
 
 
 
-        
 
-        
-     
-       
+
+
+
+
+

@@ -5,10 +5,11 @@ from PyQt5.QtWidgets import (
   QLineEdit,
   QVBoxLayout,
   QGroupBox,
-  QComboBox
+  QComboBox,
+  QMessageBox
   )
-from sqlalchemy import create_engine
-from PyQt5 import uic
+from PyQt5 import uic, QtCore
+from sqlmodel import SQLModel, create_engine
 from classes import Image
 import sys
 import os
@@ -24,20 +25,17 @@ class UI(QMainWindow):
   def __init__(self):
     super(UI, self).__init__()
     uic.loadUi("app.ui", self)
-    self.UIinit()
+    self.ui_init()
     engine = create_engine("sqlite:///database.db")
+    SQLModel.metadata.create_all(engine)
     self.con = db_connection(engine=engine)
 
     self.folder_button.clicked.connect(self.scrape)
-    self.element_button.clicked.connect(lambda: self.populate_layout(
-      layout=self.form,
-      element=self.element_combo.currentText(),
-      element_dict=self.elements
-    ))
+    self.element_button.clicked.connect(self.populate_layout)
     self.group.setLayout(self.form)
     self.show()
 
-  def UIinit(self) -> None:
+  def ui_init(self) -> None:
     """
     Initialize all of the QT elements
     """
@@ -48,6 +46,20 @@ class UI(QMainWindow):
 
     self.form = self.findChild(QVBoxLayout, 'vLayout')
     self.group = self.findChild(QGroupBox, 'groupBox')
+
+
+  def populate_layout(self):
+    if self.form.count() > 0:
+      for i in reversed(range(self.form.count())): 
+        self.form.itemAt(i).widget().deleteLater()
+    
+    list_of_images: list[Image] = self.con.get_element_img_list()
+
+    for image in list_of_images:
+       self.form.addWidget(image)
+
+
+
 
   # def populate_layout(self, list_of_elements: list):
   #   """
@@ -65,15 +77,14 @@ class UI(QMainWindow):
   #   for image in list_of_elements:
   #      self.form.addWidget(image)
        
-  # def scrape(self):
-  #     self.con.skin_folder_path=self.line1.text()
-  #     print()
-  #     self.con.scrape_add_element(
-  #       table=Cursor,
-  #       element="cursor.png"
-  #     )
   def scrape(self)->None:
-    self.con.scrape_add_element(self.skin_folder.text())
+    #scrapes the given folder for skin elements 
+    if len(self.skin_folder.text()):
+      self.con.scrape_add_element(self.skin_folder.text())
+    else:
+        message = QMessageBox(self)
+        message.setText("Please Enter a path")    
+        message.exec()
         
   
 app = QApplication(sys.argv)
