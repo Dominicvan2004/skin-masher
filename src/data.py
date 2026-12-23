@@ -26,7 +26,7 @@ class db_connection:
     with Session(self.engine) as session:
       return session.exec(select(Element.element_id).limit(1)).first() is None
 
-  def scrape_add_element(self, skin_folder_path: str, replace_existing: bool = False) -> None:
+  def scrape_add_element(self, skin_folder_path: str, data_replaced: bool = False) -> None:
     """    
     Args:
       skin_folder_path(str): A folder path to a users osu skin folder
@@ -50,7 +50,7 @@ class db_connection:
       raise ValueError("No skin elements were found in the selected folder.")
 
     with Session(self.engine) as session:
-      if replace_existing:
+      if data_replaced:
         session.exec(delete(Element))
       session.add_all(element_list)
       session.commit()

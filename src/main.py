@@ -83,7 +83,7 @@ class UI(QMainWindow):
       data_replaced = True
 
     try:
-      self.con.scrape_add_element(skin_folder_path, replace_existing=replace_existing)
+      self.con.scrape_add_element(skin_folder_path, data_replaced=data_replaced)
     except (OSError, ValueError) as error:
       message = QMessageBox(self)
       message.setText(f"Could not scrape this skin folder: {error}")
