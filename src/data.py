@@ -1,5 +1,5 @@
 from sqlmodel import Session,SQLModel,Field,select
-from sqlalchemy import Engine
+from sqlalchemy import Engine, delete
 from os import listdir
 from pathlib import Path
 from classes import Image
@@ -21,9 +21,12 @@ class db_connection:
           engine: SQLAlchemy engine to establish a connection with the db
         """
       self.engine: Engine = engine
+      
+  def is_db_empty(self) ->bool:
+    with Session(self.engine) as session:
+      return session.exec(select(Element.element_id).limit(1)).first() is None
 
-
-  def scrape_add_element(self, skin_folder_path: str) -> None:
+  def scrape_add_element(self, skin_folder_path: str, replace_existing: bool = False) -> None:
     """    
     Args:
       skin_folder_path(str): A folder path to a users osu skin folder
@@ -43,11 +46,14 @@ class db_connection:
         )
         element_list.append(inst)
 
-    with Session(self.engine) as session:   
-      print("adding to db")
+    if not element_list:
+      raise ValueError("No skin elements were found in the selected folder.")
+
+    with Session(self.engine) as session:
+      if replace_existing:
+        session.exec(delete(Element))
       session.add_all(element_list)
       session.commit()
-      print("all done")
 
 
   def get_element_img_list(self) -> list[Image]:

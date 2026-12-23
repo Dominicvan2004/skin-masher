@@ -6,7 +6,8 @@ from PyQt5.QtWidgets import (
   QVBoxLayout,
   QGroupBox,
   QComboBox,
-  QMessageBox
+  QMessageBox,
+  QFileDialog
   )
 from PyQt5 import uic, QtCore
 from sqlmodel import SQLModel, create_engine
@@ -32,6 +33,7 @@ class UI(QMainWindow):
 
     self.folder_button.clicked.connect(self.scrape)
     self.element_button.clicked.connect(self.populate_layout)
+    self.browse_button.clicked.connect(self.browse_for_skin_folder)
     self.group.setLayout(self.form)
     self.show()
 
@@ -43,6 +45,7 @@ class UI(QMainWindow):
     self.element_combo: QComboBox = self.findChild(QComboBox, "elements")
     self.folder_button: QPushButton = self.findChild(QPushButton, "folder_button")
     self.element_button: QPushButton = self.findChild(QPushButton, "elementButton")
+    self.browse_button: QPushButton = self.findChild(QPushButton, "browseButton")
 
     self.form = self.findChild(QVBoxLayout, 'vLayout')
     self.group = self.findChild(QGroupBox, 'groupBox')
@@ -57,34 +60,46 @@ class UI(QMainWindow):
 
     for image in list_of_images:
        self.form.addWidget(image)
-
-
-
-
-  # def populate_layout(self, list_of_elements: list):
-  #   """
-  #   Populate the UI with the desired elements
-
-  #   layout (QVBoxLayout): The layout your populating\n
-  #   element (str):  The element you want to populate the UI with\n
-  #   element_dict (dict): The dict holding all of the elements
-  #   """
-  #   #clearing the layout if has more than 0 elements
-  #   if self.form.count() > 0:
-  #     for i in reversed(range(self.form.count())): 
-  #       self.form.itemAt(i).widget().deleteLater()
-      
-  #   for image in list_of_elements:
-  #      self.form.addWidget(image)
        
   def scrape(self)->None:
-    #scrapes the given folder for skin elements 
-    if len(self.skin_folder.text()):
-      self.con.scrape_add_element(self.skin_folder.text())
-    else:
+    skin_folder_path = self.skin_folder.text().strip()
+    if not skin_folder_path:
         message = QMessageBox(self)
         message.setText("Please Enter a path")    
         message.exec()
+        return
+
+    data_replaced = False
+    if not self.con.is_db_empty():
+      answer = QMessageBox.warning(
+        self,
+        "Replace Previous Skin Data?",
+        "The database already contains skin elements. Scraping this folder will replace them, and previous skin elements may be lost. Continue?",
+        QMessageBox.Yes | QMessageBox.No,
+        QMessageBox.No
+      )
+      if answer != QMessageBox.Yes:
+        return
+      data_replaced = True
+
+    try:
+      self.con.scrape_add_element(skin_folder_path, replace_existing=replace_existing)
+    except (OSError, ValueError) as error:
+      message = QMessageBox(self)
+      message.setText(f"Could not scrape this skin folder: {error}")
+      message.exec()
+      return
+
+    self.populate_layout()
+
+  def browse_for_skin_folder(self) -> None:
+    folder = QFileDialog.getExistingDirectory(
+      self,
+      "Select Skin Folder",
+      self.skin_folder.text()
+    )
+    if folder:
+      self.skin_folder.setText(folder)
         
   
 app = QApplication(sys.argv)

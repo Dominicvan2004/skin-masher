@@ -14,19 +14,20 @@ class Image(QWidget):
         super().__init__()
         #initialzing widgets 
         self.hlayout = QHBoxLayout()
-        self.path = skin_origin
-        # self.img_dir = img_dir
         self.label = QLabel()
 
+        self.path = skin_origin
+        self.img = img
+
         pixmap = QPixmap()
-        pixmap.loadFromData(img)
+        pixmap.loadFromData(self.img)
 
         self.label.setPixmap(
             pixmap.scaled(100, 100, Qt.KeepAspectRatio, Qt.SmoothTransformation)
         )
+        
+        #initializing button in widget 
         self.button = QPushButton('Add to Skin')
-
-        #adding event on button click
         self.button.clicked.connect(self.Add_element)
 
         #adding widgets to layout
