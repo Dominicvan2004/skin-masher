@@ -6,6 +6,7 @@ from classes import Image
 from time import sleep
 
 
+
 #SQLModel to represent a skin element
 class Element(SQLModel, table=True):
     skin_origin: str = Field(max_length=100)
@@ -56,7 +57,7 @@ class db_connection:
       session.commit()
 
 
-  def get_element_img_list(self) -> list[Image]:
+  def get_element_img_list(self, skin_folder: Path) -> list[Image]:
     """
     Args:
       Gets all the cursors from the db and returns them as a list of images 
@@ -65,6 +66,6 @@ class db_connection:
     with Session(self.engine) as session:
       statement = select(Element)
       #casting all of the elements to the Image class 
-      return [Image(i.element,i.skin_origin) for i in list(session.exec(statement).all())]
+      return [Image(i.element,skin_folder, i.element_id) for i in list(session.exec(statement).all())]
 
   

@@ -9,14 +9,20 @@ from PyQt5.QtGui import QPixmap
 from PyQt5.QtCore import Qt
 import os
 from shutil import copy
+from pathlib import Path
+
+
+
 class Image(QWidget):
-    def __init__(self, img:bytes, skin_origin:str):
+    def __init__(self, img:bytes, skin_folder:Path, skin_origin:Path):
         super().__init__()
         #initialzing widgets 
+        self.selected: bool = False
         self.hlayout = QHBoxLayout()
         self.label = QLabel()
 
-        self.path = skin_origin
+        self.element_path = Path(skin_origin)
+        self.path = Path(skin_folder)
         self.img = img
 
         pixmap = QPixmap()
@@ -39,12 +45,16 @@ class Image(QWidget):
         """
         Controls combo box menu and adds element to the selected skin.
         """
+        #this is a check to not open more then one combox on the same image 
+        if self.selected:
+            return
 
+        self.selected = True
         combo = QComboBox()
         
         combo.addItems(os.listdir(self.path))
         self.hlayout.addWidget(combo)
-        combo.currentIndexChanged.connect(lambda: copy(self.img_dir, (self.path + "\\" + combo.currentText())))
+        combo.currentIndexChanged.connect(lambda: copy(self.element_path, Path(self.path, combo.currentText())))
         combo.currentIndexChanged.connect(combo.deleteLater)
 
 

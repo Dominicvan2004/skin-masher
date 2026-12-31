@@ -95,7 +95,7 @@ QLineEdit:focus {
   </property>
   <widget class="QWidget" name="centralwidget">
    <layout class="QGridLayout" name="gridLayout">
-    <item row="5" column="0" colspan="2">
+    <item row="4" column="0" colspan="2">
      <layout class="QHBoxLayout" name="skinFolderLayout">
       <item>
        <widget class="QLineEdit" name="skinFolder"/>
@@ -107,13 +107,34 @@ QLineEdit:focus {
         </property>
        </widget>
       </item>
-    <item>
-     <widget class="QPushButton" name="folder_button">
+      <item>
+       <widget class="QPushButton" name="folder_button">
+        <property name="text">
+         <string>Update Skin Data</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </item>
+    <item row="3" column="0">
+     <widget class="QLabel" name="label">
       <property name="text">
-       <string>Update Skin Data</string>
+       <string>skin folder path</string>
       </property>
      </widget>
     </item>
+    <item row="1" column="0" colspan="2">
+     <layout class="QHBoxLayout" name="elementControlsLayout">
+      <item>
+       <widget class="QPushButton" name="elementButton">
+        <property name="styleSheet">
+         <string notr="true"/>
+        </property>
+        <property name="text">
+         <string>Load Skin Elements</string>
+        </property>
+       </widget>
+      </item>
      </layout>
     </item>
     <item row="0" column="0" colspan="2">
@@ -125,14 +146,6 @@ QLineEdit:focus {
        <set>Qt::AlignCenter</set>
       </property>
       <widget class="QWidget" name="scrollAreaWidgetContents_2">
-       <property name="geometry">
-        <rect>
-         <x>0</x>
-         <y>0</y>
-         <width>562</width>
-         <height>537</height>
-        </rect>
-       </property>
        <layout class="QVBoxLayout" name="verticalLayout">
         <item>
          <widget class="QFrame" name="frame">
@@ -161,37 +174,6 @@ QLineEdit:focus {
        </layout>
       </widget>
      </widget>
-    </item>
-    <item row="1" column="0">
-     <widget class="QLabel" name="label_2">
-      <property name="text">
-       <string>Element</string>
-      </property>
-     </widget>
-    </item>
-    <item row="4" column="0">
-     <widget class="QLabel" name="label">
-      <property name="text">
-       <string>skin folder path</string>
-      </property>
-     </widget>
-    </item>
-    <item row="2" column="0" colspan="2">
-     <layout class="QHBoxLayout" name="elementControlsLayout">
-      <item>
-       <widget class="QComboBox" name="elements"/>
-      </item>
-      <item>
-       <widget class="QPushButton" name="elementButton">
-        <property name="styleSheet">
-         <string notr="true"/>
-        </property>
-        <property name="text">
-         <string>Change Element</string>
-        </property>
-       </widget>
-      </item>
-     </layout>
     </item>
    </layout>
   </widget>

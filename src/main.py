@@ -56,7 +56,7 @@ class UI(QMainWindow):
       for i in reversed(range(self.form.count())): 
         self.form.itemAt(i).widget().deleteLater()
     
-    list_of_images: list[Image] = self.con.get_element_img_list()
+    list_of_images: list[Image] = self.con.get_element_img_list( self.skin_folder.text())
 
     for image in list_of_images:
        self.form.addWidget(image)
