@@ -1,5 +1,5 @@
 
-# Skin Masher
+# Osu Skin Editor
 
 A desktop app for browsing and customizing **osu!** skins.
 
